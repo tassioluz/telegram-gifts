@@ -15,6 +15,18 @@ jobs:
           python-version: "3.12"
       - run: pip install pillow
       - run: python build.py
+      - name: Owners for collections missing owner data
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          cols = json.load(open("docs/data.json"))["collections"]
+          missing = [c["slug"] for c in cols if not os.path.exists(f"docs/o/{c['slug']}.json")]
+          if missing:
+              print("scraping owners:", ", ".join(missing))
+              subprocess.check_call(["python3", "scrape_owners.py", *missing])
+          else:
+              print("owner files already present for all collections")
+          PY
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
